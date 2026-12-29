@@ -21,6 +21,8 @@ Docker: `docker build -t northfork-ingest . && docker run -p 8000:8000 -e API_KE
 | `DATABASE_URL` | Postgres URL. Defaults to local SQLite |
 | `ID_SECRET` | Key for opaque member IDs. Required when `APP_ENV=production`; keep it stable |
 | `API_KEYS` | `tenant:role:key`, comma separated. Role is `agent` (read) or `admin` |
+| `YEAR_END_WEIGHTING` | `off` disables the year-end gap weighting. Default `on` |
+| `GAP_WEIGHT`, `GAP_WEIGHT_YEAR_END` | Risk points per open gap. Defaults 1 and 3 |
 | `SEED_DIR` | Optional folder to ingest at startup (safe to repeat) |
 
 Vercel: import the repo, attach a Postgres database, and set the variables above with `APP_ENV=production` and `SEED_DIR=data`.
@@ -37,6 +39,7 @@ Send `Authorization: Bearer <key>`. Interactive docs are at `/docs`.
 | `POST /v1/members/search` | By name, gap, care manager, contactable |
 | `GET /v1/members/{id}`, `/{id}/history` | By opaque ID; history lists changed field names, not values |
 | `GET /v1/worklist` | Ranked members with open gaps |
+| `GET /v1/worklist/today` | Today's 20 to call first; `?as_of=YYYY-MM-DD` previews another date |
 | `GET /v1/admin/review-queue`, `/v1/admin/dead-letters`, `POST .../retry` | Admin |
 
 Lookup and search use POST so that member identifiers stay out of URLs. To pull from the live API: `SOURCE_TOKEN=... python -m app.cli pull <base-url>`.
@@ -53,6 +56,12 @@ A golden record is a pure function of the set of records received, so arrival or
 - **Gaps:** a `closes_gap` claim for the same measure and measure year closes the gap. Denied or reversed claims do not.
 - **Worklist order:** no appointment in the next 14 days, more open gaps, higher risk, longest since contact, then ID.
 
+## Today's 20
+
+`score = risk_score + weight x open gaps`. The weight is 1, rising to 3 when fewer than 30 days remain before 31 December (Northfork local date). It needs its own score because `/v1/worklist` already sorts by gap count first, so extra gap weight could not change that order. Exclusions match the worklist, and members with an appointment in the next 14 days go last. `/v1/worklist` is unchanged.
+
+To roll back, set `YEAR_END_WEIGHTING=off` and redeploy, or revert the commit. There is no schema change.
+
 ## Data issues found
 
 - Only `birth_year` is supplied: no DOB, address or source field. The agreed cross-source match therefore cannot fire on these files. It is built and tested with constructed records.
@@ -66,6 +75,7 @@ A golden record is a pure function of the set of records received, so arrival or
 ## Assumptions to confirm
 
 - Hector: blank opt-out means contactable; claim status values; appointment field name; BCS-E eligibility.
+- Hector: the measure year ends on 31 December (at kickoff he said five weeks were left), and the 1 and 3 weights.
 - Lucas: how a member opts back in (currently impossible by design); which PHI fields agents may see.
 
 ## What I cut
