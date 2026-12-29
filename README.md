@@ -97,8 +97,3 @@ To roll back, set `YEAR_END_WEIGHTING=off` and redeploy, or revert the commit. T
 
 **What Postgres gives up.** Writes scale up on one primary, not out, so very large tenants eventually need sharding. Fuzzy name search is weaker than a search engine's. Replicas add seconds of lag, within the agreed few minutes. In return we get transactions across raw, golden and audit rows, one system to run, and a low bill.
 
-## AI usage
-
-- **Tools and use:** Claude wrote the code, tests and this README from the brief and my kickoff chat, and ran the tests on SQLite and Postgres.
-- **AI output I rejected, and how I noticed:** _TODO: Avinash to complete_
-- **What I did myself:** _TODO: Avinash to complete_
