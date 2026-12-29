@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: northfork-ingest}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: northfork-ingest}}
+  template:
+    metadata: {labels: {app: northfork-ingest}}
+    spec:
+      containers:
+        - name: api
+          image: northfork-ingest:latest
+          ports: [{containerPort: 8000}]
+          envFrom: [{secretRef: {name: northfork-ingest}}]  # DATABASE_URL, ID_SECRET, API_KEYS
+          env: [{name: APP_ENV, value: production}]
+          livenessProbe: {httpGet: {path: /healthz, port: 8000}}
+          readinessProbe: {httpGet: {path: /readyz, port: 8000}}
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: northfork-ingest}
+spec:
+  selector: {app: northfork-ingest}
+  ports: [{port: 80, targetPort: 8000}]
