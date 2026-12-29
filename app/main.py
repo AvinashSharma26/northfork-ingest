@@ -8,6 +8,7 @@ import sys
 import time
 import uuid
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -17,6 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from .db import make_engine
+from .ranking import GapWeights
 from .store import Store
 
 log = logging.getLogger("ingest")
@@ -43,7 +45,8 @@ def store_from_env():
         secret = "local-development-only"
     if os.environ.get("APP_ENV") == "production" and not os.environ.get("DATABASE_URL"):
         raise RuntimeError("DATABASE_URL must be set in production")
-    return Store(make_engine(os.environ.get("DATABASE_URL", "sqlite:///local.db")), secret)
+    return Store(make_engine(os.environ.get("DATABASE_URL", "sqlite:///local.db")), secret,
+                 weights=GapWeights.from_env())
 
 
 def parse_keys(text):
@@ -202,6 +205,11 @@ def create_app(store=None, api_keys=None):
     def worklist(tenant: str = Depends(reader), gap: str | None = None,
                  limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
         return store.worklist(tenant, gap, limit, offset)
+
+    @app.get("/v1/worklist/today")
+    def todays_calls(tenant: str = Depends(reader), as_of: date | None = None):
+        """Today's 20: who to call first. Pass as_of to preview another date."""
+        return store.todays_calls(tenant, as_of)
 
     @app.get("/v1/admin/review-queue")
     def review_queue(tenant: str = Depends(admin)):

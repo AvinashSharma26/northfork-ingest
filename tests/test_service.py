@@ -2,7 +2,7 @@ import itertools
 import json
 import os
 import random
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -14,6 +14,7 @@ from app.cli import load_dir, pull
 from app.client import SourceClient
 from app.main import create_app
 from app.normalize import parse_opt_out, to_utc, validate_member
+from app.ranking import GapWeights, local_day
 from app.store import Store
 
 DATA = Path(__file__).parent.parent / "data"
@@ -229,6 +230,46 @@ def test_worklist_order(store):
         member("done", risk_score=9.0, open_gaps=[]))
     order = [m["sources"][0]["mbr_id"] for m in store.worklist("t")["items"]]
     assert order == ["two", "high", "never", "older", "recent", "far", "booked"]
+
+
+# ---------- today's 20 ----------
+def ids(result):
+    return [m["sources"][0]["mbr_id"] for m in result["items"]]
+
+
+def test_order_flips_only_inside_the_30_day_window(store):
+    put(store, member("risky", risk_score=4.0),
+        member("gaps", risk_score=1.5, open_gaps=["EED", "BCS-E"]))
+    before = store.todays_calls("t", date(2026, 12, 1))  # Exactly 30 days left.
+    after = store.todays_calls("t", date(2026, 12, 2))  # 29 days left.
+    assert (before["days_to_measure_year_end"], before["gap_weight"]) == (30, 1)
+    assert (after["days_to_measure_year_end"], after["gap_weight"]) == (29, 3)
+    assert ids(before) == ["risky", "gaps"]
+    assert ids(after) == ["gaps", "risky"]
+    store.weights = GapWeights(enabled=False)  # The rollback switch.
+    assert ids(store.todays_calls("t", date(2026, 12, 2))) == ["risky", "gaps"]
+
+
+def test_year_ends_on_northfork_time_not_utc():
+    assert local_day(datetime(2027, 1, 1, 2, tzinfo=timezone.utc)) == date(2026, 12, 31)
+
+
+def test_todays_20_on_real_data(client):
+    worklist = client.get("/v1/worklist?limit=100", headers=auth(AGENT)).json()
+    body = client.get("/v1/worklist/today", headers=auth(AGENT)).json()
+    assert len(body["items"]) == 20 and body["gap_weight"] == 3
+    assert all(m["contactable"] and m["open_gaps"] and m["phone"] for m in body["items"])
+    assert {m["id"] for m in body["items"]} <= {m["id"] for m in worklist["items"]}
+    assert client.get("/v1/worklist?limit=100", headers=auth(AGENT)).json() == worklist
+    assert client.get("/v1/worklist/today").status_code == 401
+    assert client.get("/v1/worklist/today", headers=auth(OTHER)).json()["items"] == []
+
+
+def test_todays_20_keeps_exclusions_and_puts_booked_last(store):
+    put(store, member("ok"), member("out", outreach_opt_out="yes"),
+        member("dead", deceased_date="2026-11-01"), member("done", open_gaps=[]),
+        member("booked", risk_score=9.0, next_appointment_at="2027-01-05T10:00:00Z"))
+    assert ids(store.todays_calls("t")) == ["ok", "booked"]
 
 
 # ---------- API, tenancy, privacy ----------

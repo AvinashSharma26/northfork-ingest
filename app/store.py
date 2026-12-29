@@ -12,6 +12,7 @@ from sqlalchemy import and_, case, delete, func, insert, select, text, update
 from . import db
 from .merge import Version, build_golden, match_keys
 from .normalize import digest, norm_name, validate_claim, validate_member
+from .ranking import GapWeights, local_day
 
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 APPOINTMENT_WINDOW = timedelta(days=14)
@@ -22,10 +23,11 @@ def utcnow():
 
 
 class Store:
-    def __init__(self, engine, id_secret, clock=utcnow):
+    def __init__(self, engine, id_secret, clock=utcnow, weights=None):
         self.engine = engine
         self.secret = id_secret.encode()
         self.clock = clock
+        self.weights = weights or GapWeights()
         self._local_lock = threading.Lock()
 
     # ---------- helpers ----------
@@ -316,6 +318,33 @@ class Store:
         return self._page(and_(*where), (
             case((booked, 1), else_=0), gold.c.gap_count.desc(), gold.c.risk_score.desc(),
             gold.c.last_contact_at, gold.c.golden_id), limit, offset)
+
+    def todays_calls(self, tenant, as_of=None, limit=20):
+        """The members to call first, with gaps weighted up near measure-year end.
+
+        Same exclusions as the worklist, and members with an appointment in the
+        next 14 days still go last. Ties: risk, longest since contact, then ID.
+        """
+        gold = db.golden
+        now = (datetime(as_of.year, as_of.month, as_of.day, tzinfo=timezone.utc)
+               if as_of else self.clock())
+        day = as_of or local_day(now)
+        weight, days_left = self.weights.on(day)
+        score = gold.c.risk_score + weight * gold.c.gap_count
+        booked = and_(gold.c.next_appointment_at >= now.strftime(STAMP),
+                      gold.c.next_appointment_at <= (now + APPOINTMENT_WINDOW).strftime(STAMP))
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(gold.c.golden_id, gold.c.body, score.label("score"))
+                .where(gold.c.tenant_id == tenant, gold.c.contactable.is_(True),
+                       gold.c.gap_count > 0)
+                .order_by(case((booked, 1), else_=0), score.desc(), gold.c.risk_score.desc(),
+                          gold.c.last_contact_at, gold.c.golden_id).limit(limit)).all()
+        return {"as_of": day.isoformat(), "days_to_measure_year_end": days_left,
+                "gap_weight": weight,
+                "items": [{"rank": n, "score": round(row.score, 2),
+                           **self._view(row.golden_id, row.body)}
+                          for n, row in enumerate(rows, 1)]}
 
     def review_queue(self, tenant):
         """Possible duplicates for a person to decide. Never merged automatically."""
