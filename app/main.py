@@ -41,6 +41,8 @@ def store_from_env():
         if os.environ.get("APP_ENV") == "production":
             raise RuntimeError("ID_SECRET must be set in production")
         secret = "local-development-only"
+    if os.environ.get("APP_ENV") == "production" and not os.environ.get("DATABASE_URL"):
+        raise RuntimeError("DATABASE_URL must be set in production")
     return Store(make_engine(os.environ.get("DATABASE_URL", "sqlite:///local.db")), secret)
 
 
