@@ -1,0 +1,227 @@
+{
+  "snapshot_date": "2026-12-22",
+  "page": 3,
+  "page_size": 50,
+  "total_pages": 3,
+  "next_page": null,
+  "data": [
+    {
+      "mbr_id": "SYN-M-451355",
+      "first_name": "Katherine",
+      "last_name": "Hollingsworth",
+      "sex": "F",
+      "birth_year": 1949,
+      "preferred_language": "en",
+      "phone": "(503) 555-0137",
+      "care_manager": "Jackson D.",
+      "risk_score": 2.35,
+      "open_gaps": [
+        "BCS-E"
+      ],
+      "last_contact_at": "2026-11-04T20:56:00Z",
+      "last_contact_outcome": "no_answer",
+      "outreach_opt_out": "1",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-825682",
+      "first_name": "Alejandro",
+      "last_name": "Juarez",
+      "sex": "F",
+      "birth_year": 1951,
+      "preferred_language": "en",
+      "phone": "(503) 555-0154",
+      "care_manager": "Jackson D.",
+      "risk_score": 1.54,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-10-03T23:14:00Z",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "N",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-494678",
+      "first_name": "Margaret",
+      "last_name": "Nwosu",
+      "sex": "M",
+      "birth_year": 1975,
+      "preferred_language": "en",
+      "phone": "(503) 555-0164",
+      "care_manager": "Farouk S.",
+      "risk_score": 2.82,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-11-23T16:02:00Z",
+      "last_contact_outcome": "no_answer",
+      "outreach_opt_out": "N",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-157001",
+      "first_name": "Thanh",
+      "last_name": "Nwosu",
+      "sex": "F",
+      "birth_year": 1958,
+      "preferred_language": "en",
+      "phone": "(503) 555-0181",
+      "care_manager": "Farouk S.",
+      "risk_score": 2.2,
+      "open_gaps": [
+        "BCS-E",
+        "EED"
+      ],
+      "last_contact_at": "2026-12-12T17:43:00Z",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "0",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-664383",
+      "first_name": "Hiroshi",
+      "last_name": "Saldana",
+      "sex": "F",
+      "birth_year": 1964,
+      "preferred_language": "en",
+      "phone": "(503) 555-0193",
+      "care_manager": "Farouk S.",
+      "risk_score": 3.16,
+      "open_gaps": [
+        "BCS-E"
+      ],
+      "last_contact_at": "2026-11-08T20:05:00Z",
+      "last_contact_outcome": "wrong_number",
+      "outreach_opt_out": "no",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-231506",
+      "first_name": "Nadine",
+      "last_name": "Abernathy",
+      "sex": "F",
+      "birth_year": 1946,
+      "preferred_language": "en",
+      "phone": "(503) 555-0154",
+      "care_manager": "Jackson D.",
+      "risk_score": 2.11,
+      "open_gaps": [
+        "BCS-E"
+      ],
+      "last_contact_at": "2026-11-22T16:20:00Z",
+      "last_contact_outcome": "no_answer",
+      "outreach_opt_out": "0",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-226233",
+      "first_name": "Vernon",
+      "last_name": "Figueroa",
+      "sex": "M",
+      "birth_year": 1963,
+      "preferred_language": "en",
+      "phone": "(503) 555-0121",
+      "care_manager": "Ito M.",
+      "risk_score": 2.38,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-09-04T15:28:00Z",
+      "last_contact_outcome": "reached",
+      "outreach_opt_out": "N",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-310002",
+      "first_name": "Patricia",
+      "last_name": "Ortega",
+      "sex": "F",
+      "birth_year": 1980,
+      "preferred_language": "es",
+      "phone": "(503) 555-0173",
+      "care_manager": "Huang J.",
+      "risk_score": 3.25,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-10-24T21:36:00Z",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "N",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-981134",
+      "first_name": "Katherine",
+      "last_name": "Abernathy",
+      "sex": "M",
+      "birth_year": 1962,
+      "preferred_language": "en",
+      "phone": "(503) 555-0102",
+      "care_manager": "Ito M.",
+      "risk_score": 1.47,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-10-25T21:39:00Z",
+      "last_contact_outcome": "no_answer",
+      "outreach_opt_out": "N",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-778251",
+      "first_name": "Nadine",
+      "last_name": "Kimura",
+      "sex": "F",
+      "birth_year": 1942,
+      "preferred_language": "en",
+      "phone": "(503) 555-0188",
+      "care_manager": "Chandra P.",
+      "risk_score": 2.23,
+      "open_gaps": [
+        "BCS-E"
+      ],
+      "last_contact_at": "2026-09-05T11:54:00-06:00",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-884279",
+      "first_name": "Guadalupe",
+      "last_name": "Mayfield",
+      "sex": "F",
+      "birth_year": 1965,
+      "preferred_language": "es",
+      "phone": "(503) 555-0172",
+      "care_manager": "Jackson D.",
+      "risk_score": 2.72,
+      "open_gaps": [
+        "BCS-E",
+        "EED"
+      ],
+      "last_contact_at": "2026-10-10T13:57:00-05:00",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "TRUE",
+      "deceased_date": null
+    },
+    {
+      "mbr_id": "SYN-M-174652",
+      "first_name": "Leon",
+      "last_name": "Ortega",
+      "sex": "M",
+      "birth_year": 1951,
+      "preferred_language": "en",
+      "phone": "(503) 555-0163",
+      "care_manager": "Farouk S.",
+      "risk_score": 1.87,
+      "open_gaps": [
+        "EED"
+      ],
+      "last_contact_at": "2026-11-17T18:25:00Z",
+      "last_contact_outcome": "voicemail",
+      "outreach_opt_out": "",
+      "deceased_date": null
+    }
+  ]
+}
