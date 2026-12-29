@@ -2,6 +2,8 @@
 
 Ingests Veridian member and claim exports, merges them into one golden record per member, and serves them to care-management agents. Python, FastAPI, Postgres. All data is synthetic.
 
+Live: https://northfork-ingest.vercel.app/status (API docs at `/docs`), on Vercel with Neon Postgres.
+
 ## Run
 
 ```sh
